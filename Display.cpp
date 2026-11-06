@@ -58,7 +58,7 @@ void runViewer(const Grid& g, int chunkW, int chunkH) {
             default:  std::cout << "Unknown command.\n"; break;
         }
         // Keep the camera inside the map.
-        camX = std::clamp(camX, 0, g.width - chunkW);
-        camY = std::clamp(camY, 0, g.height - chunkH);
+        camX = std::max(0, std::min(camX, g.width - chunkW));
+        camY = std::max(0, std::min(camY, g.height - chunkH));
     }
 }
