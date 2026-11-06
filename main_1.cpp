@@ -9,7 +9,7 @@
 #include "Benchmark.h"
 
 int main(int argc, char* argv[]) {
-    if (argc > 1 && std::string(argv{1}) == "--batch") {
+    if (argc > 1 && std::string(argv[1]) == "--batch") {
         if (argc !=5) {
             std::cerr << "Usage: ./mapgen --batch RUNS SIZE SEED\n";
             return 1;
