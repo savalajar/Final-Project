@@ -6,8 +6,22 @@
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include "Benchmark.h"
 
 int main(int argc, char* argv[]) {
+    if (argc > 1 && std::string(argv{1}) == "--batch") {
+        if (argc !=5) {
+            std::cerr << "Usage: ./mapgen --batch RUNS SIZE SEED\n";
+            return 1;
+        }
+
+        return runCellularBatch(
+            std::stoi(argv[2]),
+            std::stoi(argv[3]),
+            static_cast<std::uint32_t>(std::stoul(argv[4])),
+            "benchmarks.csv"
+        );
+    }
     
     std::uint32_t seed = 12345;
     if (argc > 1) seed = static_cast<std::uint32_t>(std::stoul(argv[1]));
