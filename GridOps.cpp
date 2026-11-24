@@ -1,0 +1,29 @@
+/* Maddex Pure
+ * Useful Functions for Operating on Grids */
+
+#include "Grid.h"
+#include "GridOps.h"
+
+// Tests if 'type' tile is touching tile (x, y) in cardinal directions (WASD)
+bool touching(const int x, const int y, TileType type, const Grid& grid) {
+    return
+        grid.at(x + 1, y) == type ||
+        grid.at(x - 1, y) == type ||
+        grid.at(x, y + 1) == type ||
+        grid.at(x, y - 1) == type;
+}
+
+// At (x, y), how many nearby 'type' tiles in an area of 'radius'
+int adjacent(const int x, const int y, const int radius, TileType type, const Grid& grid) {
+    int adjacent = 0;
+    for (int yChange = radius * -1; yChange <= radius; ++yChange) {
+        for (int xChange = radius * -1; xChange <= radius; ++xChange) {
+            if (grid.inBounds(x + xChange, y + yChange)) {
+                if (grid.at(x + xChange, y + yChange) == type) {
+                    adjacent++;
+                }
+            }
+        }
+    }
+    return adjacent;
+}
