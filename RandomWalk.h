@@ -1,14 +1,11 @@
-/*
-Maddex Pure
+/* Maddex Pure
 Random Walk Pathfinding Algorithm
-And Accompanying Functions
-*/
+and Accompanying Functions */
 #pragma once
 
 #include "Grid.h"
-#include <set>
-#include <utility>
 
+// For parameter struct initialization to preset values
 enum class Difficulty : std::uint8_t { EASY, MEDIUM, HARD };
 
 // Medium difficulty by default
@@ -50,11 +47,5 @@ struct RWParams {
         }
     }
 };
-
-bool canStep(const int x, const int y, const std::set<std::pair<int, int>>& touched, const Grid& grid);
-
-bool touching(const int x, const int y, TileType type, const Grid& grid);
-
-int adjacent(const int x, const int y, const int radius, TileType type, const Grid& grid);
 
 void generateRandomWalk(Grid& grid, const RWParams params, std::uint32_t seed);
