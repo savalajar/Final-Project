@@ -9,15 +9,12 @@ and Accompanying Functions */
 #include <random>
 #include <vector>
 #include "Grid.h"
+#include "GridOps.h"
 #include "RandomWalk.h"
 
 /* ========== HELPERS ========== */
 
 bool canStep(const int x, const int y, const std::set<std::pair<int, int>>& touched, const Grid& grid);
-
-bool touching(const int x, const int y, TileType type, const Grid& grid);
-
-int adjacent(const int x, const int y, const int radius, TileType type, const Grid& grid);
 
 void decorate(Grid& grid, const RWParams params, std::mt19937& randomDouble);
 
@@ -139,30 +136,6 @@ void generateRandomWalk(Grid& grid, const RWParams params, std::uint32_t seed) {
 // Validate if a step is possible or not
 bool canStep(const int x, const int y, const std::set<std::pair<int, int>>& touched, const Grid& grid) {
     return grid.inBounds(x, y) && !touched.count(std::pair<int, int>(x, y));
-}
-
-// Tests if 'type' tile is touching tile (x, y) in cardinal directions (WASD)
-bool touching(const int x, const int y, TileType type, const Grid& grid) {
-    return
-        grid.at(x + 1, y) == type ||
-        grid.at(x - 1, y) == type ||
-        grid.at(x, y + 1) == type ||
-        grid.at(x, y - 1) == type;
-}
-
-// At (x, y), how many nearby 'type' tiles in an area of 'radius'
-int adjacent(const int x, const int y, const int radius, TileType type, const Grid& grid) {
-    int adjacent = 0;
-    for (int yChange = radius * -1; yChange <= radius; ++yChange) {
-        for (int xChange = radius * -1; xChange <= radius; ++xChange) {
-            if (grid.inBounds(x + xChange, y + yChange)) {
-                if (grid.at(x + xChange, y + yChange) == type) {
-                    adjacent++;
-                }
-            }
-        }
-    }
-    return adjacent;
 }
 
 // Add non-empty features to the map. Takes a seeded mersenne-twister for random tile assignment.
