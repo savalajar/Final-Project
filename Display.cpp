@@ -33,8 +33,10 @@ void displayChunk(const Grid& g, int startX, int startY, int w, int h) {
 void runViewer(const Grid& g, int chunkW, int chunkH) {
     chunkW = std::min(chunkW, g.width);
     chunkH = std::min(chunkH, g.height);
-    int camX = 0, camY = 0;          // top-left corner of the visible chunk
-    int stepX = chunkW / 2;          // move half a screen per keypress
+    // Modified to start at the middle chunk of the grid
+    int camX = (g.width / 2) - (chunkW / 2);
+    int camY = (g.height / 2) - (chunkH / 2);   // top-left corner of the visible chunk
+    int stepX = chunkW / 2;                     // move half a screen per keypress
     int stepY = chunkH / 2;
 
     while (true) {
