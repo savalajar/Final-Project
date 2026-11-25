@@ -1,3 +1,4 @@
+// Saurav's generation algorithm: cave-style maps via cellular automata.
 #include "CellularAutomata.h"
 #include <random>
 #include <utility>

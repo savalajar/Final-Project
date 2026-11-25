@@ -1,3 +1,4 @@
+// Saurav's console visuals: chunk display + WASD viewer.
 // Display.cpp
 #include "Display.h"
 #include <algorithm>

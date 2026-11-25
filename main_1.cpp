@@ -1,5 +1,4 @@
-/* Contributions by Saurav Savalajkar, Maddex Pure */
-
+/* Contributions by Saurav Savalajkar, Maddex Pure, and Moises Miranda Manzanedo */
 
 #include "CellularAutomata.h"
 #include "Display.h"

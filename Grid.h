@@ -1,3 +1,7 @@
+/* Saurav Savalajkar
+ * w x h Tile-based grid
+ * Input to procedural generation algorithms
+ */
 #pragma once
 #include <cstddef>
 #include <cstdint>
