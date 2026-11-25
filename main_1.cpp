@@ -5,6 +5,7 @@
 #include "Display.h"
 #include "Grid.h"
 #include "RandomWalk.h"
+#include "Scoring.h"
 #include <array>
 #include <chrono>
 #include <cstdint>
@@ -29,16 +30,18 @@ int main(int argc, char* argv[]) {
     std::uint32_t seed = 12345;
     if (argc > 1) seed = static_cast<std::uint32_t>(std::stoul(argv[1]));
     const int SIZE = 320;  // 102,400 tiles
+    bool scoringEnabled = false;
 
     while (true) {
         // Get user input for algorithm specifics
-        std::cout << "\nAlgorithm | 'c' for Cellular Automata, 'r' for Random Walk --> ";
+        std::cout << "\n*Scoring only compatible with non-decorated maps"
+            << "\nAlgorithm | 'c' for Cellular Automata, 'r' for Random Walk, 's' to toggle scoring*, 'q' for Quit --> ";
         std::string alg;
         std::getline(std::cin, alg);
         std::cout << '\n';
         if (alg == "r") {
             // Random Walk Algorithm
-            Grid grid2(SIZE, SIZE);
+            Grid grid(SIZE, SIZE);
             Difficulty d;
             bool enableDecor, enableSmartWalk;
             std::cout << "==================== PARAMETERS ====================" << '\n';
@@ -85,33 +88,41 @@ int main(int argc, char* argv[]) {
 
             // Timing
             auto startRW = std::chrono::steady_clock::now();
-            generateRandomWalk(grid2, rwparams, seed);
+            generateRandomWalk(grid, rwparams, seed);
             auto endRW = std::chrono::steady_clock::now();
             double msRW = std::chrono::duration<double, std::milli>(endRW - startRW).count();
 
             // Metrics
             std::vector<int> tileCountRW(6);
-            for (TileType t: grid2.tiles) { tileCountRW[static_cast<int>(t)]++; }
+            for (TileType t: grid.tiles) { tileCountRW[static_cast<int>(t)]++; }
 
             std::cout << "==================== RANDOM WALK ===================" << '\n';
-            std::cout << SIZE << "x" << SIZE << " (" << grid2.tiles.size() << " tiles) | seed " << seed << "\n"
+            std::cout << SIZE << "x" << SIZE << " (" << grid.tiles.size() << " tiles) | seed " << seed << "\n"
                     << "Generation time: " << msRW << " ms\n"
-                    << "Empty " << tileCountRW[0] << " (" << static_cast<double>(tileCountRW[0]) / grid2.tiles.size() * 100
+                    << "Empty " << tileCountRW[0] << " (" << static_cast<double>(tileCountRW[0]) / grid.tiles.size() * 100
                     << "%), "
-                    << "Stone " << tileCountRW[1] << " (" << static_cast<double>(tileCountRW[1]) / grid2.tiles.size() * 100
+                    << "Stone " << tileCountRW[1] << " (" << static_cast<double>(tileCountRW[1]) / grid.tiles.size() * 100
                     << "%), "
-                    << "Moss " << tileCountRW[2] << " (" << static_cast<double>(tileCountRW[2]) / grid2.tiles.size() * 100
+                    << "Moss " << tileCountRW[2] << " (" << static_cast<double>(tileCountRW[2]) / grid.tiles.size() * 100
                     << "%), "
-                    << "Water " << tileCountRW[3] << " (" << static_cast<double>(tileCountRW[3]) / grid2.tiles.size() * 100
+                    << "Water " << tileCountRW[3] << " (" << static_cast<double>(tileCountRW[3]) / grid.tiles.size() * 100
                     << "%), "
-                    << "Crystal " << tileCountRW[4] << " (" << static_cast<double>(tileCountRW[4]) / grid2.tiles.size() *
+                    << "Crystal " << tileCountRW[4] << " (" << static_cast<double>(tileCountRW[4]) / grid.tiles.size() *
                     100 << "%), "
-                    << "Spike " << tileCountRW[5] << " (" << static_cast<double>(tileCountRW[5]) / grid2.tiles.size() * 100
+                    << "Spike " << tileCountRW[5] << " (" << static_cast<double>(tileCountRW[5]) / grid.tiles.size() * 100
                     << "%), " << '\n';
 
-            runViewer(grid2);
+            if (scoringEnabled && !enableDecor) {
+                auto scores = score(grid);
+                std::cout << "====================== SCORING =====================" << '\n';
+                std::cout << "Connectedness: " << scores[Metric::CONNECTEDNESS] * 100 << "%" << '\n';
+                std::cout << "Completeness: " << scores[Metric::COMPLETENESS] * 100 << "%" << '\n';
+                std::cout << "Overall: " << scores[Metric::OVERALL] * 100 << "%" << '\n';
+            }
+
+            runViewer(grid);
         }
-                else if (alg == "c") {
+        else if (alg == "c") {
             // Cellular Automata Algorithm
             Grid grid(SIZE, SIZE);
             char caDifficulty;
@@ -166,9 +177,22 @@ int main(int argc, char* argv[]) {
                     << "Spike " << counts[5] << " (" << static_cast<double>(counts[5]) / grid.tiles.size() * 100 << "%), "
                     << '\n';
 
+            if (scoringEnabled && !caDecor) {
+                auto scores = score(grid);
+                std::cout << "====================== SCORING =====================" << '\n';
+                std::cout << "Connectedness: " << scores[Metric::CONNECTEDNESS] * 100 << "%" << '\n';
+                std::cout << "Completeness: " << scores[Metric::COMPLETENESS] * 100 << "%" << '\n';
+                std::cout << "Overall: " << scores[Metric::OVERALL] * 100 << "%" << '\n';
+            }
+
             runViewer(grid);
         }
-        else std::cout << "Invalid algorithm, please try again.\n";
+        else if (alg == "s") {
+            scoringEnabled = !scoringEnabled;
+            std::cout << "SCORING: " << (scoringEnabled ? "ENABLED" : "DISABLED") << '\n';
+        }
+        else if (alg == "q") break;
+        else std::cout << "Invalid choice, please try again.\n";
     }
 
     return 0;
