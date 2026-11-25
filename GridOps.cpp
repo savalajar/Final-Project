@@ -7,10 +7,20 @@
 // Tests if 'type' tile is touching tile (x, y) in cardinal directions (WASD)
 bool touching(const int x, const int y, TileType type, const Grid& grid) {
     return
-        grid.at(x + 1, y) == type ||
-        grid.at(x - 1, y) == type ||
-        grid.at(x, y + 1) == type ||
-        grid.at(x, y - 1) == type;
+        (grid.inBounds(x + 1, y) && grid.at(x + 1, y) == type) ||
+        (grid.inBounds(x - 1, y) && grid.at(x - 1, y) == type) ||
+        (grid.inBounds(x, y + 1) && grid.at(x, y + 1) == type) ||
+        (grid.inBounds(x, y - 1) && grid.at(x, y - 1) == type);
+}
+
+// Returns vector of all positions touching (x, y) of type 'type' in WASD directions
+std::vector<std::pair<int, int>> getTouching(const int x, const int y, TileType type, const Grid& grid) {
+    std::vector<std::pair<int, int>> listTouching;
+    if (grid.inBounds(x + 1, y) && grid.at(x + 1, y) == type) listTouching.emplace_back(x + 1, y);
+    if (grid.inBounds(x - 1, y) && grid.at(x - 1, y) == type) listTouching.emplace_back(x - 1, y);
+    if (grid.inBounds(x, y + 1) && grid.at(x, y + 1) == type) listTouching.emplace_back(x, y + 1);
+    if (grid.inBounds(x, y - 1) && grid.at(x, y - 1) == type) listTouching.emplace_back(x, y - 1);
+    return listTouching;
 }
 
 // At (x, y), how many nearby 'type' tiles in an area of 'radius'
