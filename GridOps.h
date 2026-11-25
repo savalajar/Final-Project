@@ -1,5 +1,6 @@
 /* Maddex Pure
- * Useful Functions for Operating on Grids */
+ * Useful Functions for Operating on Grids
+ * Adapted from Random Walk Functionality */
 
 #pragma once
 
@@ -7,8 +8,8 @@
 #include <utility>
 #include <vector>
 
-bool touching(const int x, const int y, TileType type, const Grid& grid);
+int adjacent(int x, int y, int radius, TileType type, const Grid& grid);
 
-std::vector<std::pair<int, int>> getTouching(const int x, const int y, TileType type, const Grid& grid);
+std::vector<std::pair<int, int>> getTouching(int x, int y, TileType type, const Grid& grid);
 
-int adjacent(const int x, const int y, const int radius, TileType type, const Grid& grid);
+bool touching(int x, int y, TileType type, const Grid& grid);
