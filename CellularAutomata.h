@@ -10,6 +10,7 @@ struct CAParams {
     int wallThreshold    = 5;     
     double crystalChance = 0.01;  
     double waterChance   = 0.02;  
+    double spikeChance  = 0.01;
 };
 
 

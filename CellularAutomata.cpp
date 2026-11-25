@@ -65,6 +65,8 @@ void generateCellular(Grid& grid, const CAParams& params, std::uint32_t seed) {
                 t = TileType::Crystal;
             } else if (r < params.crystalChance + params.waterChance) {
                 t = TileType::Water;
+            } else if (r < params.crystalChance + params.waterChance + params.spikeChance) {
+                t = TileType::Spike;
             } else if (countStoneNeighbors(grid, x, y) >= 3) {
                 t = TileType::Moss;  
             }
