@@ -55,6 +55,8 @@ void generateCellular(Grid& grid, const CAParams& params, std::uint32_t seed) {
         std::swap(grid.tiles, next.tiles);  
     }
 
+    if (!params.decor) return;
+
     // Decor
     for (int y = 0; y < grid.height; ++y) {
         for (int x = 0; x < grid.width; ++x) {
@@ -72,4 +74,21 @@ void generateCellular(Grid& grid, const CAParams& params, std::uint32_t seed) {
             }
         }
     }
+}
+
+CAParams makeCAParams(char difficulty, bool decor) {
+    CAParams p;           // start from the Medium defaults
+    p.decor = decor;
+
+    if (difficulty == 'e') {       // Easy: more open space, fewer hazards
+        p.fillPercent   = 0.42;
+        p.spikeChance   = 0.005;
+        p.crystalChance = 0.015;
+    } else if (difficulty == 'h') { // Hard: tighter caves, more hazards
+        p.fillPercent   = 0.48;
+        p.spikeChance   = 0.03;
+        p.crystalChance = 0.005;
+    }
+    // 'm' (Medium) keeps the defaults
+    return p;
 }

@@ -111,10 +111,39 @@ int main(int argc, char* argv[]) {
 
             runViewer(grid2);
         }
-        else if (alg == "c") {
+                else if (alg == "c") {
             // Cellular Automata Algorithm
             Grid grid(SIZE, SIZE);
-            CAParams params;
+            char caDifficulty;
+            bool caDecor;
+            std::cout << "==================== PARAMETERS ====================" << '\n';
+
+            // Get user input for algorithm parameters
+            while (true) {
+                std::string difficulty, decor;
+
+                std::cout << "Difficulty | 'e' for Easy, 'm' for Medium, 'h' for Hard --> ";
+                std::getline(std::cin, difficulty);
+                if (difficulty == "e" || difficulty == "m" || difficulty == "h") caDifficulty = difficulty[0];
+                else {
+                    std::cout << "\nInvalid difficulty provided, please try again.\n";
+                    continue;
+                }
+
+                std::cout << "Enable map decor | 'y' for Yes, 'n' for No --> ";
+                std::getline(std::cin, decor);
+                if (decor == "y") caDecor = true;
+                else if (decor == "n") caDecor = false;
+                else {
+                    std::cout << "\nInvalid decor option provided, please try again.\n";
+                    continue;
+                }
+
+                std::cout << '\n';
+                break;
+            }
+
+            CAParams params = makeCAParams(caDifficulty, caDecor);
 
             // Timing
             auto start = std::chrono::steady_clock::now();

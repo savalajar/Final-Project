@@ -11,7 +11,10 @@ struct CAParams {
     double crystalChance = 0.01;  
     double waterChance   = 0.02;  
     double spikeChance  = 0.01;
+    bool decor           = true;  
 };
 
+
+CAParams makeCAParams(char difficulty, bool decor);
 
 void generateCellular(Grid& grid, const CAParams& params, std::uint32_t seed);
