@@ -1,6 +1,7 @@
 /* Maddex Pure
  * Heuristic Scoring Algorithm
- * for Procedurally Generated Grids */
+ * for Procedurally Generated Grids
+ * (Compatible only with non-decorated grids) */
 
 #pragma once
 
