@@ -4,6 +4,7 @@ and Accompanying Functions */
 #pragma once
 
 #include "Grid.h"
+#include <stdexcept> // std::runtime_error used by RWParams
 
 // For parameter struct initialization to preset values
 enum class Difficulty : std::uint8_t { EASY, MEDIUM, HARD };
