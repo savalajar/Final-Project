@@ -1,5 +1,6 @@
 /* Contributions by Saurav Savalajkar, Maddex Pure, and Moises Miranda Manzanedo */
 
+#include "Benchmark.h"
 #include "CellularAutomata.h"
 #include "Display.h"
 #include "Grid.h"
@@ -14,6 +15,10 @@
 
 
 int main(int argc, char* argv[]) {
+    // Batch mode bypasses the interactive viewer/menu.
+    if (argc > 1 && std::string(argv[1]) == "--batch") {
+        return runBatchFromArgs(argc, argv);
+    }
 
     std::cout << R"(
 #     #     #     ######    #####   #######  #     #
