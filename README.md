@@ -1,4 +1,44 @@
-# MapGen: Cellular Automata & Console Display
+# Build & Run 
+**Authors** 
+Saurav Savalajkar ([@savalajar](https://github.com/savalajar))
+Maddex Pure ([@M-Pure](https://github.com/M-Pure))
+
+Requires a C++14 compiler (the course standard). No external libraries.
+
+```bash
+g++ -std=c++14 -O2 -Wall *.cpp -o mapgen
+./mapgen 42
+```
+
+- `42` is the **seed**. The same seed always produces the same map. Leave it out to use the default seed (`12345`).
+- `-O2` turns on compiler optimizations, so the generation times are fair to compare.
+
+## Configuring Generation Algorithms
+
+```
+Algorithm | 'c' for Cellular Automata, 'r' for Random Walk, 's' to toggle scoring -->
+Difficulty | 'e' for Easy, 'm' for Medium, 'h' for Hard -->
+Enable map decor | 'y' for Yes, 'n' for No -->
+Enable smart walk heuristic | 'y' for Yes, 'n' for No --> (Random Walk Only)
+```
+
+For each setting, type the desired option then ENTER. Toggle scoring enables connectivity and completeness metric calculations for the generated map until turned off - only compatible with non-decorated maps ('n' to decor). RandomWalk has an additional setting, called SmartWalk, that increases map completeness by favoring paths toward undiscovered map regions (the resulting map is also more geometric). The program then prints map size, seed, generation time, the count and percentage of each tile type, scoring (if toggled ON), and opens the chunk viewer.
+
+---
+
+## Using the Chunk Viewer
+<img width="488" height="621" alt="Screenshot 2026-12-02 at 3 24 45 PM" src="https://github.com/user-attachments/assets/9fb8a711-44e5-43e7-a61f-aff9324f217a" />
+
+After entering settings and parameters, the middle 60 x 24 tile chunk of the procedurally generated map will be displayed. Current x and y coordinates, as well as grid size, are visible at the top of the chunk view. A legend is located below it that provides tile types including empty space, stone, moss, water, crystal, or spikes. The letters w a s d are used to pan the grid by half-chunk and correspond to the four cardinal directions. 
+**W**: Up
+**A**: Left
+**S**: Down
+**D**: Right
+**Q**: Exit the chunk viewer and return to the main menu.
+
+# Functionality Walkthrough
+
+## Cellular Automata & Console Display
 
 **Author:** Saurav Savalajkar ([@savalajar](https://github.com/savalajar))
 
@@ -22,29 +62,7 @@ This section of MapGen covers:
 
 ---
 
-## Build & Run
 
-Requires a C++14 compiler (the course standard). No external libraries.
-
-```bash
-g++ -std=c++14 -O2 -Wall *.cpp -o mapgen
-./mapgen 42
-```
-
-- `42` is the **seed**. The same seed always produces the same map. Leave it out to use the default seed (`12345`).
-- `-O2` turns on compiler optimizations, so the generation times are fair to compare.
-
-### Using Cellular Automata from the menu
-
-```
-Algorithm | 'c' for Cellular Automata, 'r' for Random Walk --> c
-Difficulty | 'e' for Easy, 'm' for Medium, 'h' for Hard --> h
-Enable map decor | 'y' for Yes, 'n' for No --> y
-```
-
-The program then prints the map size, seed, generation time, and the count and percentage of each tile type, and opens the chunk viewer.
-
----
 
 ## How Cellular Automata Works
 
@@ -149,3 +167,8 @@ To exit the program completely, press **Ctrl+C** at the menu.
 | `runViewer` | O(w·h) per move | |
 
 On a 320 x 320 map, generation takes about **20 ms** with `-O2`.
+
+
+## Random Walk, Scoring, and GridOps
+
+**Author:** Maddex Pure ([@M-Pure](https://github.com/M-Pure))
