@@ -174,11 +174,11 @@ On a 320 x 320 map, generation takes about **20 ms** with `-O2`.
 **Author:** Maddex Pure ([@M-Pure](https://github.com/M-Pure))
 
 This section of MapGen covers:
--**Random Walk**: A seeded procedural generation algorithm
--**Difficulty & decor settings** for Random Walk
--**SmartWalk Heuristic** to improve Random Walk map completeness
--**Scoring Algorithms** used for map analysis
--**Grid Operations** useful to generation/scoring procedures
+- **Random Walk**: A seeded procedural generation algorithm
+- **Difficulty & decor settings** for Random Walk
+- **SmartWalk Heuristic** to improve Random Walk map completeness
+- **Scoring Algorithms** used for map analysis
+- **Grid Operations** useful to generation/scoring procedures
 
 ---
 
@@ -186,12 +186,12 @@ This section of MapGen covers:
 
 | File | Purpose |
 |---|---|
-|'RandomWalk.h'| 'Difficulty' enum class, 'RWParams' struct, declaration |
-|'RandomWalk.cpp'| Random walk and helper function implementations |
-|'Scoring.h'| 'Metric' namespace for scoring categories, scoring declaration |
-|'Scoring.cpp'| Scoring algorithm implementation with helpers |
-|'GridOps.h'| Declarations of useful grid ('Grid.h') procedures |
-|'GridOps.cpp'| 'GridOps.h' implementations |
+|`RandomWalk.h`| `Difficulty` enum class, `RWParams` struct, declaration |
+|`RandomWalk.cpp`| Random walk and helper function implementations |
+|`Scoring.h`| `Metric` namespace for scoring categories, scoring declaration |
+|`Scoring.cpp`| Scoring algorithm implementation with helpers |
+|`GridOps.h`| Declarations of useful grid (`Grid.h`) procedures |
+|`GridOps.cpp`| `GridOps.h` implementations |
 
 ---
 
@@ -202,10 +202,13 @@ Random Walk takes a series of random steps to simulate arbitrary travel and carv
 
 ### Procedure
 
-**1. Prep and initialize** Start in the middle of the map. Use a set of x, y coordinates to track locations that have already been walked. Use a stack to store the current path in case backtracking is required. 
-**2. Begin the walk** List potential steps up, left, down, or right. A valid step is both **in-bounds** and **not already walked**.
-**3. Take a step** Randomly choose 1 valid step and move in that direction. Change tile type to empty, mark the position as walked, update the path, and update fill percentage (total tiles / walked tiles). If no valid steps exist, **go back** a step (stack 'pop') and try again. 
-**4. Keep walking** (Repeat step 3) Until the fill percentage matches that of the RWParams struct.
+**1. Prep and initialize.** Start in the middle of the map. Use a set of x, y coordinates to track locations that have already been walked. Use a stack to store the current path in case backtracking is required. 
+
+**2. Begin the walk.** List potential steps up, left, down, or right. A valid step is both **in-bounds** and **not already walked**.
+
+**3. Take a step.** Randomly choose 1 valid step and move in that direction. Change tile type to empty, mark the position as walked, update the path, and update fill percentage (total tiles / walked tiles). If no valid steps exist, **go back** a step (stack 'pop') and try again. 
+
+**4. Keep walking.** (Repeat step 3) Until the fill percentage matches that of the RWParams struct.
 
 **Note**: SmartWalk causes steps with lesser neighboring stones to be removed, leaving only those with the highest amount of stone neighbors. This operation happens a majority (but not all) the time to avoid unnatural map patterns. Additionally, decor is added after RandomWalk has finished if the 'decorEnabled' parameter is set to true. 
 
@@ -219,6 +222,7 @@ Performs an additional pass over the grid to change tiles to moss, water, crysta
 |Water| 3+ neighboring stones, 1 neighboring empty space |
 |Moss| 1+ neighboring water source (radius 2), touching stone |
 |Spike| |
+
 **Note** Criteria listed are in addition to an RNG hit
 
 **RNG Hit Scheme** (RN = Random Number)
@@ -232,7 +236,7 @@ If decor is disabled only the walk portion of the algorithm will execute to allo
 
 **Seeding**: SmartWalk and decor use a separate seeded mt19937 generator so as not to interfere with random cave generation itself between trials.
 
-**Guaranteed Connectedness** Due to the nature of random walk, each step is accessible to the next and vice versa. This comes at the cost of below average completeness, mitigated with the SmartWalk heuristic.
+**Guaranteed Connectedness:** Due to the nature of random walk, each step is accessible to the next and vice versa. This comes at the cost of below average completeness, mitigated with the SmartWalk heuristic.
 
 
 ### Settings & Difficulty
@@ -241,13 +245,56 @@ Parameters are passed as a RWParams struct, intialized with RWParams(Difficulty)
 
 |Setting | Easy ('e') | Medium ('m') | Hard ('h') |
 |---|---|---|---|
-|'fillPercent'| 0.5 | 0.3 | 0.15 |
-|'crystalRange'| 0.04 | 0.02 | 0.01 |
-|'waterRange'| 0.11 | 0.09 | 0.08 |
-|'mossRange' | 0.35 | 0.33 | 0.32 |
-|'spikeRange' | 0.36 | 0.35 | 0.36 |
+|`fillPercent`| 0.5 | 0.3 | 0.15 |
+|`crystalRange`| 0.04 | 0.02 | 0.01 |
+|`waterRange`| 0.11 | 0.09 | 0.08 |
+|`mossRange` | 0.35 | 0.33 | 0.32 |
+|`spikeRange` | 0.36 | 0.35 | 0.36 |
 
 Harder maps result in less open spaces, less crystals, and more spikes.
 
+## How Scoring Works
 
+Scoring has two separate mechanisms. 
 
+### Connectedness
+
+Finds an empty tile and fills the "room" until it hits map boundaries or stone borders. Treats rooms as disjoint sets and stores a list of them. Calculates connectedness based on total empty spaces and the biggest room size, with one room connecting all empty tiles considered 100% connected. A 100% connected map has no isolated regions.
+
+### Completeness
+
+Steps chunkwise through the map checking if at least one tile in the chunk was made empty (touched by the generation algorithm). Completeness score is a ratio of touched chunks to total chunks, with a 100% complete map having touched at least 1 tile of all chunks. Generally very high for cellular automata but not for RandomWalk. 
+
+### Overall
+
+An average of connectedness and completeness to assess overall build quality.
+
+## GridOps
+
+Helpful functions for grid operations. Originally used in RandomWalk but moved to implement Scoring. 
+
+| Function | Purpose |
+|---|---|
+|adjacent| Gives the count of neighboring tiles in a `radius`-block area of `type`. |
+|getTouching| Returns a vector of neighboring tiles of `type` in WASD directions |
+|touching| Returns true if at least one `type` tile touches the given position, false otherwise |
+
+## Complexity
+
+**n:** Total number of tiles in the grid
+| Function | Time | Notes |
+|---|---|---|
+|**Random Walk** | | |
+|canStep| O(log n) | Ordered set membership check |
+|decorate| O(n) | Passes over all tiles |
+|generateRandomWalk | O(nlog n) | Passes over all tiles with ordered set operations |
+|**Scoring** | | |
+|checkChunk| O(C^2logn) | C = `chunkSize` |
+|expandRoom| O(nlog n) | n recursions with ordered set membership operations |
+|score| O((S^2 + n)logn + r) | S = `grid.width` = `grid.height`, r = number of isolated rooms |
+|**GridOps** | | |
+|adjacent| O(r^2) | r = `radius` |
+|getTouching| O(1) | |
+|touching| O(1) | |
+
+Average generation time of 150 ms, with faster times for harder difficulties due to less map fill.
