@@ -243,7 +243,7 @@ If decor is disabled only the walk portion of the algorithm will execute to allo
 
 Parameters are passed as a RWParams struct, intialized with RWParams(Difficulty).
 
-|Setting | Easy ('e') | Medium ('m') | Hard ('h') |
+|Setting | Easy (`e`) | Medium (`m`) | Hard (`h`) |
 |---|---|---|---|
 |`fillPercent`| 0.5 | 0.3 | 0.15 |
 |`crystalRange`| 0.04 | 0.02 | 0.01 |
