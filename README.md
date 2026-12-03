@@ -1,6 +1,6 @@
 # Build & Run 
-**Authors** 
-Saurav Savalajkar ([@savalajar](https://github.com/savalajar))
+**Authors:** 
+Saurav Savalajkar ([@savalajar](https://github.com/savalajar)),
 Maddex Pure ([@M-Pure](https://github.com/M-Pure))
 
 Requires a C++14 compiler (the course standard). No external libraries.
@@ -121,7 +121,7 @@ Harder maps have tighter caves, about 3x more spikes than Medium, and fewer crys
 
 ## Console Display & Chunk Viewer
 
-At 320 x 320, the full map (102,400 tiles) is too large for a console, so the viewer shows one chunk at a time (60 x 25 by default).
+At 320 x 320, the full map (102,400 tiles) is too large for a console, so the viewer shows one chunk at a time (60 x 24 by default).
 
 ### Tile symbols
 
@@ -172,3 +172,82 @@ On a 320 x 320 map, generation takes about **20 ms** with `-O2`.
 ## Random Walk, Scoring, and GridOps
 
 **Author:** Maddex Pure ([@M-Pure](https://github.com/M-Pure))
+
+This section of MapGen covers:
+-**Random Walk**: A seeded procedural generation algorithm
+-**Difficulty & decor settings** for Random Walk
+-**SmartWalk Heuristic** to improve Random Walk map completeness
+-**Scoring Algorithms** used for map analysis
+-**Grid Operations** useful to generation/scoring procedures
+
+---
+
+## Files 
+
+| File | Purpose |
+|---|---|
+|'RandomWalk.h'| 'Difficulty' enum class, 'RWParams' struct, declaration |
+|'RandomWalk.cpp'| Random walk and helper function implementations |
+|'Scoring.h'| 'Metric' namespace for scoring categories, scoring declaration |
+|'Scoring.cpp'| Scoring algorithm implementation with helpers |
+|'GridOps.h'| Declarations of useful grid ('Grid.h') procedures |
+|'GridOps.cpp'| 'GridOps.h' implementations |
+
+---
+
+
+## How Random Walk Works
+
+Random Walk takes a series of random steps to simulate arbitrary travel and carve a natural path in terrain.
+
+### Procedure
+
+**1. Prep and initialize** Start in the middle of the map. Use a set of x, y coordinates to track locations that have already been walked. Use a stack to store the current path in case backtracking is required. 
+**2. Begin the walk** List potential steps up, left, down, or right. A valid step is both **in-bounds** and **not already walked**.
+**3. Take a step** Randomly choose 1 valid step and move in that direction. Change tile type to empty, mark the position as walked, update the path, and update fill percentage (total tiles / walked tiles). If no valid steps exist, **go back** a step (stack 'pop') and try again. 
+**4. Keep walking** (Repeat step 3) Until the fill percentage matches that of the RWParams struct.
+
+**Note**: SmartWalk causes steps with lesser neighboring stones to be removed, leaving only those with the highest amount of stone neighbors. This operation happens a majority (but not all) the time to avoid unnatural map patterns. Additionally, decor is added after RandomWalk has finished if the 'decorEnabled' parameter is set to true. 
+
+#### Decoration (optional)
+
+Performs an additional pass over the grid to change tiles to moss, water, crystal, or spikes. Uses GridOps.h functions to determine criteria for tile material changes.
+
+| Material | Criteria |
+|---|---|
+|Crystal| 4+ neighboring stones |
+|Water| 3+ neighboring stones, 1 neighboring empty space |
+|Moss| 1+ neighboring water source (radius 2), touching stone |
+|Spike| |
+**Note** Criteria listed are in addition to an RNG hit
+
+**RNG Hit Scheme** (RN = Random Number)
+- **Crystal**: 0 <= RN < crystalRange
+- **Water**: crystalRange <= RN < waterRange
+- **Moss**: waterRange <= RN < mossRange
+- **Spike**: mossRange <= RN < spikeRange
+**Rarity: Crystal > Water > Moss > Spike** (Generalized; depends on difficulty)
+
+If decor is disabled only the walk portion of the algorithm will execute to allow scoring to analyze cave structure without bias.
+
+**Seeding**: SmartWalk and decor use a separate seeded mt19937 generator so as not to interfere with random cave generation itself between trials.
+
+**Guaranteed Connectedness** Due to the nature of random walk, each step is accessible to the next and vice versa. This comes at the cost of below average completeness, mitigated with the SmartWalk heuristic.
+
+
+### Settings & Difficulty
+
+Parameters are passed as a RWParams struct, intialized with RWParams(Difficulty).
+
+|Setting | Easy ('e') | Medium ('m') | Hard ('h') |
+|---|---|---|---|
+|'fillPercent'| 0.5 | 0.3 | 0.15 |
+|'crystalRange'| 0.04 | 0.02 | 0.01 |
+|'waterRange'| 0.11 | 0.09 | 0.08 |
+|'mossRange' | 0.35 | 0.33 | 0.32 |
+|'spikeRange' | 0.36 | 0.35 | 0.36 |
+
+Harder maps result in less open spaces, less crystals, and more spikes.
+
+
+
